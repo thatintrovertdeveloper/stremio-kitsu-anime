@@ -45,25 +45,3 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-      - name: Deploy to server
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USERNAME }}
-          port: ${{ secrets.SSH_PORT }}
-          key: ${{ secrets.SSH_KEY }}
-          script: |
-            IMAGE="ghcr.io/${{ github.repository }}:latest"
-            docker pull "$IMAGE"
-            docker stop anime-kitsu 2>/dev/null || true
-            docker rm anime-kitsu 2>/dev/null || true
-            docker run -p 7000:7000 -d \
-              --name anime-kitsu \
-              --restart always \
-              --log-opt max-size=100m \
-              -e FANART_APIKEY=${{ secrets.FANART_APIKEY }} \
-              -e ADDON_URL=${{ secrets.ADDON_URL }} \
-              "$IMAGE"
-            docker container prune -f
-            docker image prune -a -f
