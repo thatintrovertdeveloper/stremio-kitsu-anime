@@ -1,0 +1,47 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: kitsu-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASS}
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+  app:
+    build: .
+    image: stremio-kitsu-anime:local
+    container_name: kitsu-app
+    restart: unless-stopped
+    ports:
+      - "${PORT:-7000}:7000"
+    environment:
+      PORT: "7000"
+      MONGODB_URI: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASS}@mongodb:27017/kitsu?authSource=admin
+      FANART_APIKEY: ${FANART_APIKEY}
+      ADDON_URL: ${ADDON_URL:-https://anime-kitsu.strem.fun}
+      CACHE_MAX_AGE: ${CACHE_MAX_AGE:-43200}
+      META_TTL: ${META_TTL:-86400}
+      CATALOG_TTL: ${CATALOG_TTL:-86400}
+      NO_CACHE: ${NO_CACHE:-false}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - internal
+
+volumes:
+  mongo_data:
+    driver: local
+
+networks:
+  internal:
+    driver: bridge
