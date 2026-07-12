@@ -62,7 +62,6 @@ jobs:
               --name anime-kitsu \
               --restart always \
               --log-opt max-size=100m \
-              -e MONGODB_URI=${{ secrets.MONGODB_URI }} \
               -e FANART_APIKEY=${{ secrets.FANART_APIKEY }} \
               -e ADDON_URL=${{ secrets.ADDON_URL }} \
               "$IMAGE"

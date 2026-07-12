@@ -21,6 +21,8 @@ WORKDIR /home/node/app
 
 COPY --from=build --chown=app:app /home/node/app ./
 
+RUN mkdir -p diskcache && chown app:app diskcache
+
 USER app
 
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://localhost:7000/manifest.json || exit 1
