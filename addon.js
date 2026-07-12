@@ -10,7 +10,7 @@ import * as opensubtitles from './lib/opensubtitles_api.js';
 const CACHE_MAX_AGE = parseInt(process.env.CACHE_MAX_AGE) || 12 * 60 * 60;
 
 const manifest = {
-  id: 'community.anime.kitsu',
+  id: 'community.addon.kitsu',
   version: '0.0.10',
   name: 'Anime Kitsu',
   description: 'Unofficial Kitsu.io anime catalog addon',
