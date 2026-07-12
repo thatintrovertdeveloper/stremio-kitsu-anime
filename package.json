@@ -1,12 +1,14 @@
 {
   "name": "stremio-kitsu-anime",
-  "version": "0.0.6",
+  "version": "0.0.7",
+  "type": "module",
   "scripts": {
-    "start": "node ./index.js"
+    "start": "PORT=7001 node ./index.js"
   },
   "author": "TheBeastLT <pauliox@beyond.lt>",
   "license": "MIT",
   "dependencies": {
+    "@stremio-addon/compat": "^1.0.0",
     "axios": "^1.8.2",
     "cache-manager": "^3.6.0",
     "cache-manager-mongodb": "^0.3.0",
@@ -17,8 +19,6 @@
     "jaro-winkler": "^0.2.8",
     "kitsu": "^10.0.4",
     "parse-torrent-title": "git://github.com/TheBeastLT/parse-torrent-title.git#2ece588b19d64da6726804b9b18842897b34ffc7",
-    "stremio-addon-sdk": "^1.6.10",
-    "url-exists": "^1.0.3",
     "xml-js": "^1.6.11"
   }
 }

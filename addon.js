@@ -1,13 +1,13 @@
-const { addonBuilder } = require('stremio-addon-sdk');
-const genres = require('./static/data/genres');
-const { enrichKitsuMetadata, enrichImdbMetadata, hasImdbMapping } = require('./lib/metadataEnrich');
-const { cacheWrapMeta, cacheWrapCatalog } = require('./lib/cache');
-const { mapToKitsuId } = require('./lib/id_convert');
-const kitsu = require('./lib/kitsu_api');
-const cinemeta = require('./lib/cinemeta_api');
-const opensubtitles = require('./lib/opensubtitles_api')
+import { addonBuilder } from '@stremio-addon/compat';
+import genres from './static/data/genres.json' with { type: 'json' };
+import { enrichKitsuMetadata, enrichImdbMetadata, hasImdbMapping } from './lib/metadataEnrich.js';
+import { cacheWrapMeta, cacheWrapCatalog } from './lib/cache.js';
+import { mapToKitsuId } from './lib/id_convert.js';
+import * as kitsu from './lib/kitsu_api.js';
+import * as cinemeta from './lib/cinemeta_api.js';
+import * as opensubtitles from './lib/opensubtitles_api.js';
 
-const CACHE_MAX_AGE = parseInt(process.env.CACHE_MAX_AGE) || 12 * 60 * 60; // 12 hours
+const CACHE_MAX_AGE = parseInt(process.env.CACHE_MAX_AGE) || 12 * 60 * 60;
 
 const manifest = {
   id: 'community.anime.kitsu',
@@ -77,7 +77,6 @@ builder.defineCatalogHandler((args) => {
     if (args.extra.search.match(/(?:https?|stremio):\/\//)) {
       return Promise.reject(`Invalid search term: ${args.extra.search}`)
     }
-    // no need to cache search results
     return kitsu.search(args.extra.search)
         .then((metas) => ({ metas: metas, cacheMaxAge: CACHE_MAX_AGE }));
   }
@@ -139,4 +138,4 @@ async function getImdbIdMetadata(id) {
       .then((meta) => ({ meta: meta, cacheMaxAge: CACHE_MAX_AGE })));
 }
 
-module.exports = builder.getInterface();
+export default builder.getInterface();

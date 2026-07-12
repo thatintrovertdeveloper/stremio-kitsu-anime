@@ -1,6 +1,7 @@
-const { getRouter } = require('stremio-addon-sdk');
-const landingTemplate = require('stremio-addon-sdk/src/landingTemplate');
-const addonInterface = require('./addon');
+import { getRouter } from '@stremio-addon/compat';
+import { landingTemplate } from '@stremio-addon/compat/landing-template';
+import addonInterface from './addon.js';
+
 const router = getRouter(addonInterface);
 
 router.get('/', (_, res) => {
@@ -9,7 +10,7 @@ router.get('/', (_, res) => {
   res.end(landingHTML);
 });
 
-module.exports = (req, res) => {
+export default (req, res) => {
   router(req, res, () => {
     res.statusCode = 404;
     res.end();

@@ -4,39 +4,58 @@ on:
   push:
     branches: [master]
 
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
 
     steps:
-      - uses: actions/checkout@v1
+      - uses: actions/checkout@v4
 
-      - name: Create Docker image
-        run: |
-          docker build -t anime-kitsu:latest . -f Dockerfile
-          docker save anime-kitsu:latest > kitsu_latest.tar
-
-      - name: Upload Docker image
-        uses: appleboy/scp-action@master
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
         with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USERNAME }}
-          port: ${{ secrets.SSH_PORT }}
-          key: ${{ secrets.SSH_KEY }}
-          source: kitsu_latest.tar
-          target: /tmp/docker
-          overwrite: true
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Deploy Docker image
-        uses: appleboy/ssh-action@master
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Deploy to server
+        uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USERNAME }}
           port: ${{ secrets.SSH_PORT }}
           key: ${{ secrets.SSH_KEY }}
           script: |
-            docker load -i /tmp/docker/kitsu_latest.tar
-            docker stop anime-kitsu
-            docker rm anime-kitsu
-            docker run -p 7000:7000 -d --name anime-kitsu --restart always --log-opt max-size=100m -e MONGODB_URI=${{ secrets.MONGODB_URI }} -e FANART_APIKEY=${{ secrets.FANART_APIKEY }} anime-kitsu:latest
-            docker image prune -f
+            IMAGE="ghcr.io/${{ github.repository }}:latest"
+            docker pull "$IMAGE"
+            docker stop anime-kitsu 2>/dev/null || true
+            docker rm anime-kitsu 2>/dev/null || true
+            docker run -p 7000:7000 -d \
+              --name anime-kitsu \
+              --restart always \
+              --log-opt max-size=100m \
+              -e MONGODB_URI=${{ secrets.MONGODB_URI }} \
+              -e FANART_APIKEY=${{ secrets.FANART_APIKEY }} \
+              -e ADDON_URL=${{ secrets.ADDON_URL }} \
+              "$IMAGE"
+            docker container prune -f
+            docker image prune -a -f
