@@ -11,7 +11,7 @@ const CACHE_MAX_AGE = parseInt(process.env.CACHE_MAX_AGE) || 12 * 60 * 60;
 
 const manifest = {
   id: 'community.addon.kitsu',
-  version: '0.0.10',
+  version: '0.1',
   name: 'Anime Kitsu',
   description: 'Unofficial Kitsu.io anime catalog addon',
   logo: 'https://i.imgur.com/7N6XGoO.png',

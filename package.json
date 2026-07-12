@@ -1,6 +1,6 @@
 {
   "name": "stremio-kitsu-anime",
-  "version": "0.0.7",
+  "version": "0.1",
   "type": "module",
   "scripts": {
     "start": "PORT=7001 node ./index.js"
